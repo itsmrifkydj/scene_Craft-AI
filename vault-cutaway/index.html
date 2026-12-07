@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How a Bank Vault Door Locks — 3D Cutaway</title>
+<style>
+  :root { --amber:#ffb347; --ink:#e8edf2; --dim:#8b97a4; --panel:rgba(14,18,23,.72); --red:#ff5a4d; --green:#5ee08a; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:#0b0e12; color:var(--ink); font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; overflow:hidden; }
+  canvas#c { position:fixed; inset:0; width:100%; height:100%; display:block; }
+
+  #chapter { position:fixed; left:24px; top:20px; }
+  #chapter small { display:block; letter-spacing:.18em; text-transform:uppercase; color:var(--amber); font-size:11px; }
+  #chapter b { font-size:22px; font-weight:650; letter-spacing:.01em; }
+
+  #status { position:fixed; right:20px; top:20px; background:var(--panel); border:1px solid #ffffff14; border-radius:12px; padding:12px 14px; min-width:210px; backdrop-filter:blur(6px); }
+  #status div { display:flex; justify-content:space-between; gap:16px; padding:3px 0; font-size:12.5px; }
+  #status span:first-child { color:var(--dim); }
+  #status .v { font-weight:650; letter-spacing:.04em; font-variant-numeric:tabular-nums; }
+  .ok { color:var(--green); } .bad { color:var(--red); } .mid { color:var(--amber); }
+
+  .label { position:fixed; left:0; top:0; pointer-events:none; transform:translate(-50%,-100%); opacity:0; transition:opacity .35s; white-space:nowrap;
+           background:rgba(10,13,17,.82); border:1px solid #ffb34780; color:#ffe2b8; font-size:12px; padding:3px 9px 3px 9px; border-radius:6px; margin-top:-14px; }
+  .label::after { content:""; position:absolute; left:50%; top:100%; width:1px; height:12px; background:#ffb347aa; }
+  .label::before { content:""; position:absolute; left:calc(50% - 3px); top:calc(100% + 10px); width:7px; height:7px; border-radius:50%; background:var(--amber); }
+
+  #caption { position:fixed; left:50%; bottom:92px; transform:translateX(-50%); width:min(880px,90vw); text-align:center; font-size:clamp(17px,2.1vw,25px); line-height:1.35;
+             text-shadow:0 2px 12px #000, 0 0 2px #000; padding:0 12px; min-height:2.8em; }
+  #caption span { background:linear-gradient(transparent 0, rgba(0,0,0,.35) 0); box-decoration-break:clone; -webkit-box-decoration-break:clone; padding:.05em .3em; }
+
+  #bar { position:fixed; left:0; right:0; bottom:0; padding:10px 18px 14px; display:flex; align-items:center; gap:14px; background:linear-gradient(transparent,rgba(5,7,10,.85) 40%); }
+  button, select { background:#1a212a; color:var(--ink); border:1px solid #ffffff1f; border-radius:8px; padding:6px 12px; font:inherit; cursor:pointer; }
+  button:hover, select:hover { border-color:var(--amber); }
+  #play { width:42px; padding:6px 0; font-size:15px; }
+  #scrubWrap { position:relative; flex:1; height:28px; }
+  #scrub { position:absolute; inset:0; width:100%; margin:0; accent-color:var(--amber); }
+  #ticks { position:absolute; left:0; right:0; top:50%; height:0; pointer-events:none; }
+  #ticks i { position:absolute; top:-12px; width:1px; height:8px; background:#ffffff55; }
+  #time { font-variant-numeric:tabular-nums; color:var(--dim); min-width:88px; text-align:right; }
+  label.chk { display:flex; gap:6px; align-items:center; color:var(--dim); cursor:pointer; user-select:none; }
+
+  #start { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:radial-gradient(ellipse at center, rgba(8,11,15,.55), rgba(8,11,15,.9)); z-index:5; text-align:center; padding:20px; }
+  #start h1 { margin:0; font-size:clamp(26px,4.4vw,48px); font-weight:700; letter-spacing:-.01em; }
+  #start p { margin:0; color:var(--dim); max-width:540px; }
+  #start button { background:var(--amber); color:#1a1205; border:0; font-weight:700; font-size:17px; padding:12px 28px; border-radius:999px; }
+  #start.hide { display:none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="chapter"><small id="chNum">Chapter</small><b id="chTitle"></b></div>
+
+<div id="status">
+  <div><span>Door bolts</span><span class="v" id="sBolts">—</span></div>
+  <div><span>Lock bolt</span><span class="v" id="sLock">—</span></div>
+  <div><span>Fence</span><span class="v" id="sFence">—</span></div>
+  <div><span>Time lock</span><span class="v" id="sTime">—</span></div>
+</div>
+
+<div id="labels"></div>
+<div id="caption"><span id="capText"></span></div>
+
+<div id="bar">
+  <button id="play" title="Play / pause (space)">▶</button>
+  <button id="restart" title="Restart">↺</button>
+  <div id="scrubWrap"><input id="scrub" type="range" min="0" max="1000" value="0" /><div id="ticks"></div></div>
+  <span id="time">0:00 / 1:32</span>
+  <select id="speed" title="Speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+  <label class="chk"><input type="checkbox" id="voice" checked /> Voice</label>
+  <label class="chk"><input type="checkbox" id="free" /> Free cam</label>
+</div>
+
+<div id="start">
+  <h1>How a bank vault door locks</h1>
+  <p>A narrated 3D cutaway: bolts, lock bolt, combination wheels and time lock. About 90 seconds.</p>
+  <button id="go">▶ Play with voiceover</button>
+  <p style="font-size:12px">Voiceover uses your browser’s text-to-speech. Untick “Voice” to watch with captions only.</p>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+</script>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

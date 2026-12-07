@@ -1,0 +1,12 @@
+HOW A BANK VAULT DOOR LOCKS — voiceover script (~90 s)
+Timings match the SEGS array at the top of main.js. Re-time there if you record your own audio.
+
+[0:00–0:06]  From the outside, a bank vault door looks like one enormous slab of steel.
+[0:06–0:13]  But slice it open, and you'll find the door isn't really held shut by a lock. It's held shut by bolts.
+[0:13–0:25]  Turn the handwheel, and a crank drives heavy steel bolts out of every edge of the door, deep into sockets in the frame.
+[0:25–0:33]  Now the door is locked into the wall itself. Push, pry or pound on it, and all that force just presses the bolts against solid steel.
+[0:33–0:40]  Of course, anyone could simply turn the wheel back. So a second mechanism blocks it: a lock bolt that drops into the path of the bolt work.
+[0:40–0:52]  Inside the combination lock, a stack of wheels each has one notch. Spin the dial and the wheels scatter, so their rims push a fence into the lock bolt and hold it in place.
+[0:52–1:04]  Dial the right combination, and the notches line up. The fence drops into the gap, letting go of the bolt, and the lock bolt can finally slide clear.
+[1:04–1:14]  Many vaults add a time lock: a clockwork movement that keeps a second bolt blocked until a set hour, no matter who knows the combination.
+[1:14–1:32]  Only when every lock has let go can the handwheel pull the bolts back, and the door swings open.
